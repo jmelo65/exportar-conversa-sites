@@ -98,12 +98,14 @@
         "remover": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2000
+          "maxLength": 2000,
+          "description": "Elementos a ignorar neste site"
         },
         "manter": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2000
+          "maxLength": 2000,
+          "description": "Conteúdo que parece interface (aria-hidden, role=\"button\") mas deve ficar"
         },
         "chave": {
           "type": "object",

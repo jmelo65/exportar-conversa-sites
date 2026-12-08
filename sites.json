@@ -1,6 +1,6 @@
 {
   "formato": 1,
-  "versao": "2026-12-08.1",
+  "versao": "2026-12-08.2",
   "extensaoMinima": "3.4",
   "descricao": "Configuração dos sites da extensão Exportar Conversa (só dados: seletores CSS, expressões regulares e parâmetros; toda a lógica está na extensão). Ver o guia do projeto, secção 5.",
   "avisos": [
@@ -18,7 +18,7 @@
     {
       "id": "chatgpt",
       "nome": "ChatGPT",
-      "verificado": "2026-12-05",
+      "verificado": "2026-12-08",
       "nota": "Formato de dezembro de 2026 (data-chatgpt-assistant-response + h4[data-conversation-role]) e anteriores; lista virtual com o último turno sempre na página",
       "host": "(^|\\.)(chatgpt\\.com|chat\\.openai\\.com)$",
       "mensagens": "[data-message-author-role], li[data-message-role], [data-chatgpt-assistant-response], h4[data-conversation-role=\"assistant\"] + *, [data-response-body], h4[data-conversation-role=\"user\"] + *",
@@ -27,7 +27,8 @@
         "subirAte": "[data-turn-key], [data-testid^=\"conversation-turn\"]",
         "seletor": "time[datetime]",
         "atributo": "datetime"
-      }
+      },
+      "manter": "[data-file-reference]"
     },
     {
       "id": "claude",

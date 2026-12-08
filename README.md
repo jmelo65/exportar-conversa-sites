@@ -31,7 +31,7 @@ O ficheiro não contém nem recebe dados dos utilizadores: a extensão apenas o 
 | `pergunta` | sim | A mensagem é uma pergunta se ela ou um antecessor corresponder a este seletor |
 | `exigir` | | Só usa este site se este seletor existir na página |
 | `remover` | | Elementos a ignorar neste site |
-| `manter` | | Texto visível marcado com `aria-hidden="true"` que deve ficar |
+| `manter` | | Conteúdo que parece interface mas deve ficar (marcado com `aria-hidden="true"` ou `role="button"`, ex.: referências a ficheiros no ChatGPT) |
 | `chave` | | Identificador estável: `{"elemento": "pai", "atributo": "id"}` ou `{"subirAte": "seletor", "atributo": "…"}` |
 | `dataHora` | | Data/hora ISO da pergunta: `{"subirAte": "…", "seletor": "time[datetime]", "atributo": "datetime"}` |
 | `posicao` | | Listas virtuais: `{"tipo": "lugarNaLista", "lista": "…"}` ou `{"tipo": "chaveComSinal", "subirAte": "…", "atributo": "…"}` |

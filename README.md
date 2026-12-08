@@ -41,9 +41,18 @@ O ficheiro não contém nem recebe dados dos utilizadores: a extensão apenas o 
 
 O esquema completo está em `sites.schema.json`. Uma regra inválida é ignorada pela extensão sem afetar as outras; um `formato` desconhecido faz a extensão usar a cópia que traz no pacote.
 
+## Canais
+
+| Ficheiro | Canal | Quem o usa |
+|---|---|---|
+| `sites.json` | estável | Todas as instalações da extensão |
+| `sites-teste.json` | teste | Só quem escolher "Teste" nas opções da extensão (secção "Sites reconhecidos") |
+
+A extensão verifica a configuração ao arrancar, de 6 em 6 horas e sempre que uma exportação corre mal (nesse caso, se houver uma versão nova, tenta outra vez com ela). Usa a cópia que traz no pacote quando não há rede, quando o ficheiro é inválido, de outro `formato`, exige uma versão mais recente da extensão (`extensaoMinima`) ou é mais antigo do que a cópia do pacote. Um ficheiro inválido não substitui a última configuração válida já recebida.
+
 ## Alterar um site
 
-1. Editar o `sites.json` e aumentar a `versao` (`AAAA-MM-DD.N`).
+1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`) e experimentar com a extensão no canal "Teste"; depois copiar para o `sites.json`.
 2. Validar: `pip install jsonschema` e `python ferramentas/validar.py`.
 3. Correr os testes da extensão (repositório do projeto, `python testes/correr_testes.py`).
 

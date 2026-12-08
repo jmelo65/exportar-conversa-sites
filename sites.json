@@ -1,0 +1,146 @@
+{
+  "formato": 1,
+  "versao": "2026-12-08.1",
+  "extensaoMinima": "3.4",
+  "descricao": "Configuração dos sites da extensão Exportar Conversa (só dados: seletores CSS, expressões regulares e parâmetros; toda a lógica está na extensão). Ver o guia do projeto, secção 5.",
+  "avisos": [
+    "^as respostas de ia podem (incluir|conter) erros",
+    "^ai responses may include mistakes",
+    "^use (o )?c[oó]digo com cuidado",
+    "^use code with caution",
+    "^o chatgpt pode cometer erros",
+    "^chatgpt can make mistakes",
+    "^claude (can|pode) (make|cometer)",
+    "^o gemini pode",
+    "^gemini (can|may) (make|display)"
+  ],
+  "sites": [
+    {
+      "id": "chatgpt",
+      "nome": "ChatGPT",
+      "verificado": "2026-12-05",
+      "nota": "Formato de dezembro de 2026 (data-chatgpt-assistant-response + h4[data-conversation-role]) e anteriores; lista virtual com o último turno sempre na página",
+      "host": "(^|\\.)(chatgpt\\.com|chat\\.openai\\.com)$",
+      "mensagens": "[data-message-author-role], li[data-message-role], [data-chatgpt-assistant-response], h4[data-conversation-role=\"assistant\"] + *, [data-response-body], h4[data-conversation-role=\"user\"] + *",
+      "pergunta": "[data-message-author-role=\"user\"], li[data-message-role=\"user\"], h4[data-conversation-role=\"user\"] + *",
+      "dataHora": {
+        "subirAte": "[data-turn-key], [data-testid^=\"conversation-turn\"]",
+        "seletor": "time[datetime]",
+        "atributo": "datetime"
+      }
+    },
+    {
+      "id": "claude",
+      "nome": "Claude",
+      "verificado": "2026-11-27",
+      "nota": "Formato 2026 (assistant-message); bloco de raciocínio removido",
+      "host": "(^|\\.)claude\\.ai$",
+      "mensagens": "[data-testid=\"user-message\"], [data-testid=\"assistant-message\"], .font-claude-response, .font-claude-message",
+      "pergunta": "[data-testid=\"user-message\"]",
+      "remover": "[data-cds=\"TurnStatus\"], [data-find-omitted]"
+    },
+    {
+      "id": "gemini",
+      "nome": "Gemini",
+      "verificado": "2026-12-08",
+      "nota": "Perguntas com aria-hidden no texto visível; chave pelo id do par",
+      "host": "^gemini\\.google\\.com$",
+      "mensagens": "user-query, model-response",
+      "pergunta": "user-query",
+      "chave": {
+        "elemento": "pai",
+        "atributo": "id"
+      },
+      "manter": ".query-text-line"
+    },
+    {
+      "id": "perplexity",
+      "nome": "Perplexity",
+      "verificado": "2026-12-02",
+      "nota": "Formato de dezembro de 2026 (data-message-bubble / data-workflow-items); lista virtual; citações retiradas",
+      "host": "(^|\\.)perplexity\\.ai$",
+      "mensagens": "[data-message-bubble], [data-workflow-items]:not([data-workflow-entry] *)",
+      "pergunta": "[data-message-bubble]",
+      "posicao": {
+        "tipo": "lugarNaLista",
+        "lista": ":scope > * > * > [data-workflow-entry]"
+      },
+      "bloco": {
+        "tipo": "metadeDoLugar"
+      },
+      "remover": ".citation, span[data-state]:has(> span > .text-3xs.rounded-md), [class*=\"step-header\"], svg:has(use[*|href^=\"#pplx-icon\"])"
+    },
+    {
+      "id": "gemini-notebook",
+      "nome": "Gemini Notebook",
+      "verificado": "2026-12-05",
+      "nota": "Antigo NotebookLM; raciocínio (\"Thoughts\"), ícones e cartão de importar fontes retirados",
+      "host": "^(notebook|notebooklm)\\.google\\.com$",
+      "mensagens": ".from-user-container [data-testid=\"chat-message-text\"] [role=\"heading\"], .from-user-container [data-testid=\"chat-message-text\"]:not(:has([role=\"heading\"])), .to-user-container [data-testid=\"chat-message-text\"]",
+      "pergunta": ".from-user-container",
+      "remover": "thinking-chain-view, .thinking-chain, mat-icon, a2ui-source-import-card"
+    },
+    {
+      "id": "deepseek",
+      "nome": "DeepSeek",
+      "verificado": "2026-12-05",
+      "nota": "Lista virtual (data-virtual-list-item-key: pergunta -N, resposta N); raciocínio (\"Pensou durante…\") retirado",
+      "host": "^chat\\.deepseek\\.com$",
+      "mensagens": ".ds-message > .ds-markdown, [data-virtual-list-item-key^=\"-\"] .ds-message",
+      "pergunta": "[data-virtual-list-item-key^=\"-\"] .ds-message",
+      "posicao": {
+        "tipo": "chaveComSinal",
+        "subirAte": "[data-virtual-list-item-key]",
+        "atributo": "data-virtual-list-item-key"
+      },
+      "remover": ".ds-think-content, .ds-icon, .md-code-block > svg"
+    },
+    {
+      "id": "le-chat",
+      "nome": "Le Chat",
+      "verificado": "2026-12-08",
+      "nota": "Mistral (chat.mistral.ai, agora \"Vibe Work\"); raciocínio (\"Refletiu por…\") e hora retirados",
+      "host": "^chat\\.mistral\\.ai$",
+      "mensagens": "[data-message-author-role=\"user\"], [data-message-author-role=\"assistant\"] [data-message-part-type=\"answer\"]",
+      "pergunta": "[data-message-author-role=\"user\"]",
+      "remover": "[data-message-part-type=\"reasoning\"]"
+    },
+    {
+      "id": "google-modo-ia",
+      "nome": "Google Modo IA",
+      "verificado": "2026-11-27",
+      "nota": "Inclui conversas retomadas do histórico (pergunta oculta)",
+      "host": "(^|\\.)google\\.[a-z.]+$",
+      "exigir": "[data-subtree=\"aimc\"]",
+      "remover": "[data-xid^=\"aim-aside\"], [data-ignore-copy]",
+      "mensagens": "span[role=\"heading\"][aria-level=\"2\"], [data-subtree=\"aimc\"]",
+      "pergunta": "span[role=\"heading\"][aria-level=\"2\"]",
+      "perguntaDe": {
+        "seletores": [
+          ":scope > div > h3[data-ignore-copy]",
+          "h3[data-ignore-copy]"
+        ],
+        "retirarPrefixo": "^(resposta\\s+(do|da)\\s+.{0,30}?\\s+(para|a)|ai mode response\\s+(for|to)|response\\s+(for|to))\\s*[:\\-–]?\\s*"
+      }
+    },
+    {
+      "id": "copilot",
+      "nome": "Copilot",
+      "verificado": "—",
+      "nota": "Endereço antigo copilot.microsoft.com; não testado (o Copilot pessoal abre no M365)",
+      "host": "(^|\\.)copilot\\.microsoft\\.com$",
+      "mensagens": "[data-content=\"user-message\"], [data-content=\"ai-message\"]",
+      "pergunta": "[data-content=\"user-message\"]"
+    },
+    {
+      "id": "m365-copilot",
+      "nome": "Microsoft 365 Copilot",
+      "verificado": "2026-11-27",
+      "nota": "Inclui Copilot pessoal; código virtualizado e carrossel de imagens",
+      "host": "(^|\\.)(copilot\\.cloud\\.microsoft|m365\\.cloud\\.microsoft|microsoft365\\.com|office\\.com)$",
+      "exigir": "[data-testid=\"markdown-reply\"], [data-testid=\"chatQuestion\"]",
+      "mensagens": "[data-testid=\"chatQuestion\"], [data-testid=\"markdown-reply\"]",
+      "pergunta": "[data-testid=\"chatQuestion\"]"
+    }
+  ]
+}

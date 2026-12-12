@@ -80,10 +80,25 @@ Ferramentas (pasta `ferramentas`):
 Para trocar de chave: gerar um par novo, publicar uma versão da extensão com as duas chaves públicas na lista,
 passar a assinar com a nova e, numa versão seguinte, retirar a antiga.
 
+## Publicação automática (GitHub Actions)
+
+O fluxo `.github/workflows/validar-e-assinar.yml` corre a cada alteração na branch `main`:
+
+1. **Valida** os dois ficheiros: esquema, expressões regulares, sintaxe dos seletores CSS, ids repetidos e,
+   se o ficheiro mudou, que a `versao` aumentou.
+2. **Assina** só os ficheiros cuja assinatura deixou de conferir, com a chave privada do segredo `CHAVE_PRIVADA`
+   (e confirma antes que ela corresponde ao `chave-publica.json`).
+3. **Confirma** as assinaturas e **publica** os `.sig` num commit do `github-actions[bot]`.
+
+Se a validação falhar, nada é assinado: o ficheiro fica no repositório, mas a extensão rejeita-o (a assinatura
+antiga já não confere) e continua com a última configuração válida. Corrige-se e volta-se a enviar.
+Os pedidos de alteração (pull requests) só são validados. O resultado de cada execução está no separador **Actions**.
+
 ## Alterar um site
 
-1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`), assinar e experimentar com a extensão no canal "Teste"; depois copiar para o `sites.json` e assinar.
-2. Validar: `pip install jsonschema cryptography` e `python ferramentas/validar.py --exigir-assinatura`.
-3. Correr os testes da extensão (repositório do projeto, `python testes/correr_testes.py`).
-
-A validação, os testes e a assinatura automáticos no GitHub Actions fazem parte da Fase 7 do plano de evolução (tarefa 4).
+1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`) e enviar para a `main`; o GitHub Actions
+   valida e assina. Experimentar com a extensão no canal "Teste" (opções → "Sites reconhecidos" → "Verificar agora").
+2. Copiar a correção para o `sites.json` (com a mesma `versao` ou uma maior) e enviar; o GitHub Actions valida e assina.
+3. Validar à mão, se quiser: `pip install jsonschema cryptography soupsieve` e `python ferramentas/validar.py`.
+4. Se a estrutura do site mudou, juntar uma página de teste e correr os testes da extensão (repositório do projeto,
+   `python testes/correr_testes.py`, que também correm no GitHub Actions desse repositório).

@@ -1,0 +1,73 @@
+# Valida a configuração dos sites e, na branch main, assina-a e publica as assinaturas.
+#
+# A extensão só aceita um sites.json (ou sites-teste.json) com um .sig válido. Por isso a assinatura é a
+# "porta" da publicação: um ficheiro que não passa na validação nunca é assinado e a extensão ignora-o,
+# continuando com a última configuração válida.
+#
+# A chave privada vem do segredo CHAVE_PRIVADA (Settings → Secrets and variables → Actions); nunca está no
+# repositório. Os pedidos de alteração (pull requests) só são validados — não têm acesso ao segredo.
+name: Validar e assinar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sites.json'
+      - 'sites-teste.json'
+      - 'sites.schema.json'
+      - 'chave-publica.json'
+      - 'ferramentas/**'
+      - '.github/workflows/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: validar-e-assinar
+  cancel-in-progress: false
+
+jobs:
+  validar-e-assinar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: pip install jsonschema cryptography soupsieve
+
+      - name: Validar (estrutura, expressões regulares, seletores, versão aumentada)
+        run: |
+          ANTERIOR=""
+          if git rev-parse --verify -q HEAD~1 >/dev/null; then ANTERIOR="--versao-anterior HEAD~1"; fi
+          python ferramentas/validar.py --ignorar-assinatura $ANTERIOR
+
+      - name: Assinar
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          CHAVE_PRIVADA: ${{ secrets.CHAVE_PRIVADA }}
+        run: |
+          if [ -z "$CHAVE_PRIVADA" ]; then echo "::error::Falta o segredo CHAVE_PRIVADA"; exit 1; fi
+          python ferramentas/assinar.py --so-se-preciso
+
+      - name: Confirmar as assinaturas
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python ferramentas/validar.py --exigir-assinatura
+
+      - name: Publicar as assinaturas
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add sites.json.sig sites-teste.json.sig 2>/dev/null || git add sites.json.sig
+          if git diff --cached --quiet; then echo "Assinaturas já em dia."; exit 0; fi
+          VERSAO=$(python -c "import json; print(json.load(open('sites.json', encoding='utf-8'))['versao'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Assinaturas da configuração ($VERSAO)"
+          git push

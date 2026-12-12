@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Exportar Conversa — assinar a configuração dos sites</title>
+<style>
+  body { font: 15px/1.5 system-ui, "Segoe UI", sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #1f2328; }
+  h1 { font-size: 22px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  button { font: inherit; padding: 8px 16px; cursor: pointer; margin-top: 16px; }
+  .ok { color: #1a7f37; }
+  .erro { color: #cf222e; }
+  li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>Assinar a configuração dos sites (à mão)</h1>
+<p>Esta página corre só no teu navegador: a chave privada é lida aqui e nada é enviado para lado nenhum.
+Normalmente a assinatura é feita pelo GitHub Actions ao publicar; esta página serve para assinar à mão
+(por exemplo antes de a publicação automática existir, ou se ela falhar).</p>
+<p>Para cada ficheiro escolhido é descarregado um <code>&lt;ficheiro&gt;.sig</code>, que se publica ao lado do ficheiro
+no repositório. Depois de assinado, o ficheiro não pode ser alterado — nem um espaço — sem voltar a assinar.</p>
+
+<label for="chave">1. Chave privada (<code>exportar-conversa-chave-privada.pem</code>)</label>
+<input type="file" id="chave" accept=".pem">
+<label for="ficheiros">2. Ficheiros a assinar (<code>sites.json</code>, <code>sites-teste.json</code>)</label>
+<input type="file" id="ficheiros" accept=".json" multiple>
+<br><button id="assinar">Assinar</button>
+<ul id="resultado"></ul>
+
+<script>
+function descarregar(nome, texto) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function linha(texto, classe) {
+    const li = document.createElement('li');
+    li.className = classe; li.textContent = texto;
+    document.getElementById('resultado').appendChild(li);
+}
+async function lerChave(ficheiro) {
+    const pem = await ficheiro.text();
+    const m = /-----BEGIN PRIVATE KEY-----([\s\S]+?)-----END PRIVATE KEY-----/.exec(pem);
+    if (!m) throw new Error('o ficheiro não tem uma chave privada no formato esperado');
+    const bin = atob(m[1].replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return crypto.subtle.importKey('pkcs8', bytes, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+}
+document.getElementById('assinar').addEventListener('click', async () => {
+    document.getElementById('resultado').textContent = '';
+    try {
+        const fChave = document.getElementById('chave').files[0];
+        const fichs = [...document.getElementById('ficheiros').files];
+        if (!fChave) throw new Error('escolhe o ficheiro da chave privada');
+        if (!fichs.length) throw new Error('escolhe pelo menos um ficheiro .json');
+        const chave = await lerChave(fChave);
+        for (const f of fichs) {
+            const bytes = new Uint8Array(await f.arrayBuffer());
+            let versao = '?';
+            try { versao = JSON.parse(new TextDecoder().decode(bytes)).versao || '?'; }
+            catch (e) { linha(f.name + ': não é JSON válido — não foi assinado', 'erro'); continue; }
+            const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, chave, bytes);
+            let bin = '';
+            new Uint8Array(sig).forEach(b => { bin += String.fromCharCode(b); });
+            descarregar(f.name + '.sig', JSON.stringify({ algoritmo: 'ECDSA-P256-SHA256', assinatura: btoa(bin) }) + '\n');
+            linha(f.name + ' (versão ' + versao + '): assinado — descarregado ' + f.name + '.sig', 'ok');
+        }
+    } catch (e) {
+        linha('Erro: ' + (e.message || e), 'erro');
+    }
+});
+</script>
+</body>
+</html>

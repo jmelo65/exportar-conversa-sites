@@ -1,0 +1,3 @@
+# A assinatura é dos bytes exatos: o Git não pode mudar fins de linha nestes ficheiros
+*.json -text
+*.sig  -text

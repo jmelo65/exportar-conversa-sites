@@ -50,10 +50,40 @@ O esquema completo está em `sites.schema.json`. Uma regra inválida é ignorada
 
 A extensão verifica a configuração ao arrancar, de 6 em 6 horas e sempre que uma exportação corre mal (nesse caso, se houver uma versão nova, tenta outra vez com ela). Usa a cópia que traz no pacote quando não há rede, quando o ficheiro é inválido, de outro `formato`, exige uma versão mais recente da extensão (`extensaoMinima`) ou é mais antigo do que a cópia do pacote. Um ficheiro inválido não substitui a última configuração válida já recebida.
 
+## Assinatura digital
+
+A extensão só aceita um ficheiro remoto se, ao lado dele, houver um `<ficheiro>.sig` com uma assinatura válida
+(ECDSA P-256 / SHA-256 dos bytes exatos do ficheiro):
+
+```json
+{"algoritmo": "ECDSA-P256-SHA256", "assinatura": "<base64 de r||s, 64 bytes>"}
+```
+
+- A **chave pública** está dentro da extensão (`background.js`, `CHAVES_PUBLICAS_CONFIG`) e aqui em `chave-publica.json`.
+- A **chave privada nunca entra em repositório nenhum** (nem neste, nem no do projeto, nem na pasta da extensão):
+  fica só no computador do autor (com cópia de segurança) e como segredo do GitHub Actions.
+- Assinatura que não confere, ficheiro sem `.sig` ou assinado com outra chave → a extensão rejeita-o e continua
+  com a última configuração válida (volta a tentar daqui a 15 minutos, caso o `.json` e o `.sig` ainda não estejam
+  os dois atualizados na cache do GitHub).
+- Como a assinatura é dos bytes exatos, qualquer alteração ao ficheiro (mesmo um espaço) obriga a assinar de novo.
+  O `.gitattributes` impede o Git de mudar os fins de linha destes ficheiros.
+
+Ferramentas (pasta `ferramentas`):
+
+| Ferramenta | Para quê |
+|---|---|
+| `gerar-chaves.html` | Gerar o par de chaves (uma vez). Corre só no navegador; descarrega a chave privada (`.pem`) e a pública (`chave-publica.json`) |
+| `assinar.py` | Assinar `sites.json` e `sites-teste.json` — com `--chave ficheiro.pem` ou com a variável `CHAVE_PRIVADA` (GitHub Actions). Requer `pip install cryptography` |
+| `assinar.html` | Assinar à mão no navegador, sem Python |
+| `validar.py` | Validar a estrutura e confirmar as assinaturas (`--exigir-assinatura` na publicação) |
+
+Para trocar de chave: gerar um par novo, publicar uma versão da extensão com as duas chaves públicas na lista,
+passar a assinar com a nova e, numa versão seguinte, retirar a antiga.
+
 ## Alterar um site
 
-1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`) e experimentar com a extensão no canal "Teste"; depois copiar para o `sites.json`.
-2. Validar: `pip install jsonschema` e `python ferramentas/validar.py`.
+1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`), assinar e experimentar com a extensão no canal "Teste"; depois copiar para o `sites.json` e assinar.
+2. Validar: `pip install jsonschema cryptography` e `python ferramentas/validar.py --exigir-assinatura`.
 3. Correr os testes da extensão (repositório do projeto, `python testes/correr_testes.py`).
 
-A validação e os testes automáticos no GitHub Actions, a assinatura digital do ficheiro e os canais "teste" e "estável" fazem parte da Fase 7 do plano de evolução.
+A validação, os testes e a assinatura automáticos no GitHub Actions fazem parte da Fase 7 do plano de evolução (tarefa 4).

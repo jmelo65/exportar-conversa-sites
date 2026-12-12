@@ -94,6 +94,14 @@ Se a validação falhar, nada é assinado: o ficheiro fica no repositório, mas 
 antiga já não confere) e continua com a última configuração válida. Corrige-se e volta-se a enviar.
 Os pedidos de alteração (pull requests) só são validados. O resultado de cada execução está no separador **Actions**.
 
+## Reportar problemas
+
+Na extensão, depois de uma exportação, a ligação **"Reportar problema…"** (também nas opções, secção "Sites
+reconhecidos") abre um relatório da última exportação: site, versões, contagens de mensagens, quantos elementos cada
+seletor encontrou e nomes de atributos e de elementos da página. **Nunca o texto da conversa, o título ou o endereço
+completo.** O utilizador vê o texto e decide se o envia; o botão abre aqui um pedido (issue) já preenchido.
+Com esses nomes de atributos e de elementos costuma ser possível corrigir o site no `sites.json`.
+
 ## Alterar um site
 
 1. Editar primeiro o `sites-teste.json`, aumentar a `versao` (`AAAA-MM-DD.N`) e enviar para a `main`; o GitHub Actions

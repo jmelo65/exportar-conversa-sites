@@ -1,6 +1,6 @@
 {
   "formato": 1,
-  "versao": "2026-12-08.2",
+  "versao": "2026-12-20.1",
   "extensaoMinima": "3.4",
   "descricao": "Configuração dos sites da extensão Exportar Conversa (só dados: seletores CSS, expressões regulares e parâmetros; toda a lógica está na extensão). Ver o guia do projeto, secção 5.",
   "avisos": [
@@ -43,16 +43,18 @@
     {
       "id": "gemini",
       "nome": "Gemini",
-      "verificado": "2026-12-08",
-      "nota": "Perguntas com aria-hidden no texto visível; chave pelo id do par",
+      "verificado": "2026-12-20",
+      "nota": "Duas estruturas: a antiga (user-query/model-response) e a nova de dez. 2026 (secções com data-test-id); perguntas com aria-hidden no texto visível; chave pelo id do par",
       "host": "^gemini\\.google\\.com$",
-      "mensagens": "user-query, model-response",
-      "pergunta": "user-query",
+      "mensagens": "user-query, model-response, section[data-test-id='user-query'], section[data-test-id='model-response']",
+      "pergunta": "user-query, section[data-test-id='user-query']",
+      "remover": "[data-testid='chat-thought-card']",
+      "manter": ".query-text-line",
       "chave": {
-        "elemento": "pai",
+        "elemento": "proprio",
+        "subirAte": "[id]",
         "atributo": "id"
-      },
-      "manter": ".query-text-line"
+      }
     },
     {
       "id": "perplexity",

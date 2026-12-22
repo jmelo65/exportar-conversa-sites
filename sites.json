@@ -1,6 +1,6 @@
 {
   "formato": 1,
-  "versao": "2026-12-20.1",
+  "versao": "2026-12-22.1",
   "extensaoMinima": "3.4",
   "descricao": "Configuração dos sites da extensão Exportar Conversa (só dados: seletores CSS, expressões regulares e parâmetros; toda a lógica está na extensão). Ver o guia do projeto, secção 5.",
   "avisos": [

@@ -1,1 +1,1 @@
-{"algoritmo": "ECDSA-P256-SHA256", "assinatura": "68WDf0pkcA/WPtjhR6tdJy5XZMUJ00TAyWHN9hySUQo7vJt9RZYYB84JCoiqg3AN6ZyZqICFUQnByAc+jPOXmQ=="}
+{"algoritmo": "ECDSA-P256-SHA256", "assinatura": "XD70Pqhu1PZaRxkJSkS8Q4+WLsPUnNbuRCjXNEu+lM6hANcSrAdg2a56qaNgpzzDrdptrjHfLvQOcsqAZ6snsg=="}

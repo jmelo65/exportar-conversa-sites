@@ -1,6 +1,6 @@
 {
   "formato": 1,
-  "versao": "2026-12-22.1",
+  "versao": "2026-12-22.2",
   "extensaoMinima": "3.4",
   "descricao": "Configuração dos sites da extensão Exportar Conversa (só dados: seletores CSS, expressões regulares e parâmetros; toda a lógica está na extensão). Ver o guia do projeto, secção 5.",
   "avisos": [
@@ -12,7 +12,28 @@
     "^chatgpt can make mistakes",
     "^claude (can|pode) (make|cometer)",
     "^o gemini pode",
-    "^gemini (can|may) (make|display)"
+    "^gemini (can|may) (make|display)",
+    "^las respuestas de (la )?ia pueden (incluir|contener) errores",
+    "^(usa|utiliza) el c[oó]digo con precauci[oó]n",
+    "^chatgpt puede cometer errores",
+    "^claude puede cometer errores",
+    "^gemini puede (cometer|mostrar)",
+    "^les r[ée]ponses de l['’]ia peuvent (contenir|comporter) des erreurs",
+    "^utilise[zr]? (le )?code avec pr[ée]caution",
+    "^chatgpt peut (faire|commettre) des erreurs",
+    "^claude peut (faire|commettre) des erreurs",
+    "^gemini peut (faire|commettre|afficher)",
+    "^ki-antworten k[öo]nnen fehler enthalten",
+    "^(verwende|verwenden sie) (den )?code mit vorsicht",
+    "^code mit vorsicht verwenden",
+    "^chatgpt kann fehler machen",
+    "^claude kann fehler machen",
+    "^gemini kann (fehler|ungenaue)",
+    "^le risposte (dell['’]ia|dell'ia) possono contenere errori",
+    "^usa il codice con cautela",
+    "^chatgpt pu[òo] commettere errori",
+    "^claude pu[òo] commettere errori",
+    "^gemini pu[òo] (commettere|mostrare)"
   ],
   "sites": [
     {

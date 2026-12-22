@@ -107,6 +107,18 @@
           "maxLength": 2000,
           "description": "Conteúdo que parece interface (aria-hidden, role=\"button\") mas deve ficar"
         },
+        "raciocinio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Raciocínio do modelo: retirado, ou numa secção própria se o utilizador o escolher (desde a extensão 3.5.2; repetir em remover)"
+        },
+        "fontes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Citações/fontes: retiradas do texto; as ligações vão para uma lista no fim da resposta se o utilizador o escolher (desde a extensão 3.5.2; repetir em remover)"
+        },
         "chave": {
           "type": "object",
           "additionalProperties": false,
